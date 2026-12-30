@@ -7,6 +7,27 @@ conversation was balanced, and what to improve on the next call.
 
 Standard library only — no packages to install.
 
+
+## Quickstart
+
+```bash
+git clone <repo-url> && cd multilingual-call-qa-auditor
+python3 app.py            # dashboard + API on http://localhost:8000
+```
+
+No dependencies (Python 3.10+ standard library only). Set `PORT` to change the port.
+
+```bash
+curl localhost:8000/api/health
+curl localhost:8000/api/sample
+curl -X POST localhost:8000/api/audit -H 'Content-Type: application/json' \
+  -d '{"transcript": "[00:01] Agent: Namaskar, he call record hot ahe.\n[00:10] Customer: Ho, sanga."}'
+# Batch: POST /api/audit/batch  {"transcripts":[{"name":"call-1","transcript":"..."}]}
+```
+
+Docker: `docker build -t call-qa-auditor . && docker run -p 8000:8000 call-qa-auditor`
+
+Tests: `python3 -m unittest discover -s tests -v`
 ## The problem
 
 Call centres and small sales teams in Maharashtra handle calls that mix
