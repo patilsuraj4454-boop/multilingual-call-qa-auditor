@@ -1,3 +1,9 @@
 [00:01] Agent: Plan ghe, kimmat nantar.
-[00:10] Customer: Nako.
+[00:08] Customer: Kaun bol raha hai? Pehle apna naam to batao.
 [00:12] Agent: Chup, faltu bolu naka.
+[00:16] Customer: Aho, mi fakt kimmat vichartoy, tumhi aikatach nahi--
+[00:17] Agent: Aikun ghya adhi, plan khup changla ahe, sagle ghetat, tumhi pan ghya, vichar karat basu naka, offer aajach sampnar ahe.
+[00:41] Customer: Hello? Are you even listening to me?
+[00:46] Agent: Ha, sangto, ek minute thamba.
+[00:52] Agent: Kimmat 1499 rupaye, bas, ata plan chalu karto.
+[00:58] Customer: Nako mala, tumcha plan pan nako ani call pan nako.

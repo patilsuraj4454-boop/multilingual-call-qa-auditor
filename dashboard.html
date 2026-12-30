@@ -221,7 +221,7 @@
       <span class="live"><i></i>QA REVIEW</span>
       <div class="selector" role="tablist" aria-label="Choose a sample call">
         <button class="good active" id="btn-good" onclick="selectCall('good')"><span class="dot"></span>Good call · 100</button>
-        <button class="bad" id="btn-bad" onclick="selectCall('bad')"><span class="dot"></span>Bad call · 25</button>
+        <button class="bad" id="btn-bad" onclick="selectCall('bad')"><span class="dot"></span>Bad call · 14</button>
       </div>
     </div>
   </header>
@@ -323,7 +323,7 @@
   </section>
 
   <footer>
-    Sample data mirrors <b>samples/call.txt</b> (compliant, 100/100) and <b>samples/bad_call.txt</b> (failing, 25/100).<br>
+    Sample data mirrors <b>samples/call.txt</b> (compliant, 100/100) and <b>samples/bad_call.txt</b> (failing, 14/100).<br>
     Run <b>python3 main.py samples/call.txt --format text</b> for the same audit from the command line. Works fully offline — just open this file.
   </footer>
 </div>
@@ -403,12 +403,12 @@ var CALLS = {
     ]
   },
   bad: {
-    id:"bad_call.txt", agent:"Unknown agent · no intro given", score:25, grade:"D",
+    id:"bad_call.txt", agent:"Unknown agent · no intro given", score:14, grade:"D",
     duration:"0:58", durationNote:"9 turns · 5 agent / 4 customer",
     talkAgent:83, talkCust:17, agentWords:96, custWords:20,
     longestSilence:"24s", silenceNote:"dead air flagged (> 15s)",
     dominantLang:"Marathi", langNote:"Hindi question ignored",
-    flags:11, flagNote:"3 critical · 5 major · 3 minor",
+    flags:10, flagNote:"3 critical · 4 major · 3 minor",
     verdict:"<b>Escalate for review.</b> No introduction, no recording notice, abusive language, an interruption and 24s of dead air. This call needs a supervisor listen and a coaching session before the agent takes live calls again.",
     bars:[
       {label:"Compliance disclosures", val:12, cls:"pink"},
@@ -419,8 +419,8 @@ var CALLS = {
     ],
     breakdown:[
       ["Starting score","100",""],["Critical flags × 3","−45","neg"],
-      ["Major flags × 5","−40","neg"],["Minor flags × 3","−9","neg"],
-      ["Courtesy bonus","0",""],["Final score","25 / 100",""]
+      ["Major flags × 4","−32","neg"],["Minor flags × 3","−9","neg"],
+      ["Courtesy bonus","0",""],["Final score","14 / 100",""]
     ],
     disclosures:[
       {name:"Identity / company introduction", sev:"major", status:"miss", time:"—", turn:-1,
@@ -714,6 +714,19 @@ function showToast(msg){
 }
 
 render();
+</script>
+
+<!-- LIVE_PANEL -->
+<section style="margin:20px;padding:16px;border:1px solid #888;border-radius:12px;font-family:system-ui">
+<h2>Live backend</h2><p>Calls the running Python API with bundled sample data.</p>
+<button onclick="runLive()">Run live sample</button> <span id="live-status"></span>
+<pre id="live-output" style="white-space:pre-wrap;max-height:420px;overflow:auto"></pre></section>
+<script>
+async function runLive(){const st=document.getElementById('live-status'),out=document.getElementById('live-output');st.textContent='Running...';
+try{const sample=await (await fetch('/api/sample')).json();const payload=(sample=>({transcript:sample.transcript}))(sample);
+const r=await fetch('/api/audit',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(payload)});
+const data=await r.json();st.textContent=r.ok?'Live result':'Error '+r.status;out.textContent=JSON.stringify(data,null,2);}
+catch(e){st.textContent='Backend offline — start python3 app.py';out.textContent=String(e);}}
 </script>
 </body>
 </html>

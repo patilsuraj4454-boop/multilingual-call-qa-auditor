@@ -336,3 +336,8 @@ API key or extra packages needed:
 
 Every audit result includes an `ml` section with per-turn labels;
 `POST /api/ml/classify` with `{"text": ...}` classifies one utterance.
+
+
+## Production readiness
+
+Live-wired MVP: `python3 app.py` serves the dashboard, `/health`, and JSON APIs; Docker and CI are included. Enterprise production still requires external setup: No telephony, recording, speech-to-text, diarization, CRM or SSO integration. Add authentication, a managed database, secrets management, observability and backups before handling real customer data.
