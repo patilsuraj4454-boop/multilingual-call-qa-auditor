@@ -1,0 +1,12 @@
+[00:01] Agent: Namaskar, mi Rahul, ABC Services madhun boltoy. He call quality sathi record hot ahe.
+[00:10] Customer: Namaskar, ho sanga, mi aiktoy, plan baddal mala mahiti pahije ahe.
+[00:18] Agent: Aaj mi tumhala naveen plan baddal mahiti denyasathi call kela ahe.
+[00:27] Customer: Bar, kimmat ani fayde kay ahet, te sanga mala.
+[00:34] Agent: Plan chi kimmat 999 rupaye ahe, sharti ani refund policy mi sangto.
+[00:44] Customer: Theek hai, ani majhi mahiti surakshit rahil ka?
+[00:50] Agent: Ho, tumchi mahiti surakshit rahil, data privacy che niyam palale jatat.
+[01:00] Customer: Changla ahe, kahi prashna asel tar mi kuthe sampark karu?
+[01:08] Agent: Kahi prashna asel tar 9876543210 var parath call kara, dhanyavaad.
+[01:17] Customer: Ho, samajla mala sagla, pudhe kay karaycha ahe ata?
+[01:24] Agent: Tumchi parvanagi asel tar chalu karu, chalel ka?
+[01:31] Customer: Ho chalel, dhanyavaad tumhala mahiti dilyabaddal.

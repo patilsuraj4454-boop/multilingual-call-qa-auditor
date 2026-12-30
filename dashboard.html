@@ -1,0 +1,719 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Call QA Auditor — Agent Scorecard Dashboard</title>
+<style>
+  :root{
+    --bg:#150e2a; --bg2:#1d1438; --panel:#241a45; --panel2:#2b2052;
+    --line:#3d2f6e; --ink:#f2efff; --muted:#b3a8d9; --faint:#8578b8;
+    --teal:#17e6c8; --teal-d:#0b8f7d; --violet:#9b6bff; --violet-d:#6d3df0;
+    --pink:#ff5d8f; --amber:#ffb84d; --red:#ff5a5a; --green:#3ddc97;
+    --radius:16px;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{font-family:"Segoe UI",system-ui,-apple-system,Roboto,Arial,sans-serif;background:
+    radial-gradient(900px 420px at 85% -80px,rgba(23,230,200,.16),transparent 60%),
+    radial-gradient(900px 500px at -10% 0,rgba(109,61,240,.35),transparent 55%),
+    linear-gradient(180deg,var(--bg2),var(--bg));color:var(--ink);min-height:100vh}
+  a{color:var(--teal)}
+  .wrap{max-width:1240px;margin:0 auto;padding:22px 18px 48px}
+
+  /* ---------- header ---------- */
+  header{display:flex;flex-wrap:wrap;gap:16px;align-items:center;justify-content:space-between;margin-bottom:18px}
+  .brand{display:flex;gap:14px;align-items:center}
+  .headset{width:54px;height:54px;border-radius:16px;display:grid;place-items:center;flex:none;
+    background:linear-gradient(135deg,var(--violet-d),var(--teal-d));box-shadow:0 10px 26px rgba(109,61,240,.45)}
+  .headset svg{width:30px;height:30px;stroke:#fff;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+  h1{font-size:26px;letter-spacing:.2px;line-height:1.15}
+  h1 .grad{background:linear-gradient(90deg,var(--violet),var(--teal));-webkit-background-clip:text;background-clip:text;color:transparent}
+  .sub{color:var(--muted);font-size:13.5px;margin-top:3px}
+  .live{display:inline-flex;align-items:center;gap:7px;background:rgba(23,230,200,.12);border:1px solid rgba(23,230,200,.4);
+    color:var(--teal);font-size:12px;font-weight:700;padding:5px 11px;border-radius:999px;letter-spacing:.6px}
+  .live i{width:8px;height:8px;border-radius:50%;background:var(--teal);animation:pulse 1.6s infinite}
+  @keyframes pulse{0%{box-shadow:0 0 0 0 rgba(23,230,200,.55)}70%{box-shadow:0 0 0 8px rgba(23,230,200,0)}100%{box-shadow:0 0 0 0 rgba(23,230,200,0)}}
+
+  /* call selector */
+  .selector{display:flex;background:rgba(255,255,255,.05);border:1px solid var(--line);border-radius:999px;padding:4px;gap:4px}
+  .selector button{border:0;cursor:pointer;font:inherit;font-weight:700;font-size:13.5px;padding:9px 18px;border-radius:999px;
+    background:transparent;color:var(--muted);transition:.2s;display:flex;align-items:center;gap:8px}
+  .selector button .dot{width:9px;height:9px;border-radius:50%}
+  .selector button.good .dot{background:var(--green)} .selector button.bad .dot{background:var(--red)}
+  .selector button.active.good{background:linear-gradient(90deg,#0b8f7d,#17e6c8);color:#04231d}
+  .selector button.active.bad{background:linear-gradient(90deg,#c22e4d,#ff5d8f);color:#fff}
+  .selector button:not(.active):hover{color:var(--ink)}
+
+  /* ---------- KPI strip ---------- */
+  .kpis{display:grid;grid-template-columns:repeat(6,1fr);gap:12px;margin-bottom:14px}
+  .kpi{background:linear-gradient(160deg,var(--panel2),var(--panel));border:1px solid var(--line);border-radius:var(--radius);padding:14px 16px}
+  .kpi .label{font-size:11px;letter-spacing:1.1px;text-transform:uppercase;color:var(--faint);font-weight:700}
+  .kpi .value{font-size:24px;font-weight:800;margin-top:4px}
+  .kpi .hint{font-size:12px;color:var(--muted);margin-top:2px}
+  .kpi .value.teal{color:var(--teal)} .kpi .value.violet{color:var(--violet)}
+  .kpi .value.red{color:var(--red)} .kpi .value.green{color:var(--green)} .kpi .value.amber{color:var(--amber)}
+
+  /* ---------- layout panels ---------- */
+  .grid{display:grid;grid-template-columns:340px 1fr 330px;gap:14px;align-items:start}
+  .panel{background:linear-gradient(165deg,var(--panel2),var(--panel));border:1px solid var(--line);
+    border-radius:var(--radius);padding:18px;box-shadow:0 14px 34px rgba(0,0,0,.28)}
+  .panel h2{font-size:15px;letter-spacing:.4px;display:flex;align-items:center;gap:9px;margin-bottom:4px}
+  .panel h2 .ic{width:28px;height:28px;border-radius:9px;display:grid;place-items:center;flex:none;
+    background:rgba(155,107,255,.18);border:1px solid rgba(155,107,255,.4)}
+  .panel h2 .ic svg{width:16px;height:16px;stroke:var(--violet);fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+  .panel .desc{font-size:12.5px;color:var(--muted);margin-bottom:14px;line-height:1.45}
+  .stack{display:grid;gap:14px}
+
+  /* gauge */
+  .gauge-box{text-align:center;position:relative;padding-top:4px}
+  .gauge-box svg{width:250px;max-width:100%}
+  .gauge-score{font-size:46px;font-weight:900;line-height:1;margin-top:-64px}
+  .gauge-grade{margin-top:6px}
+  .grade{display:inline-block;font-weight:900;font-size:13px;padding:4px 14px;border-radius:999px;letter-spacing:.8px}
+  .grade.A{background:rgba(61,220,151,.16);color:var(--green);border:1px solid rgba(61,220,151,.5)}
+  .grade.B{background:rgba(23,230,200,.14);color:var(--teal);border:1px solid rgba(23,230,200,.5)}
+  .grade.C{background:rgba(255,184,77,.14);color:var(--amber);border:1px solid rgba(255,184,77,.5)}
+  .grade.D{background:rgba(255,90,90,.14);color:var(--red);border:1px solid rgba(255,90,90,.55)}
+  .agent-line{color:var(--muted);font-size:13px;margin-top:10px}
+  .agent-line b{color:var(--ink)}
+  .verdict{margin-top:12px;font-size:13px;line-height:1.5;background:rgba(255,255,255,.04);
+    border:1px dashed var(--line);border-radius:12px;padding:11px 13px;text-align:left}
+
+  /* score bars */
+  .bar-row{margin-bottom:13px}
+  .bar-row .top{display:flex;justify-content:space-between;font-size:13px;margin-bottom:5px}
+  .bar-row .top b{font-weight:700}.bar-row .top span{color:var(--muted);font-variant-numeric:tabular-nums}
+  .track{height:10px;border-radius:999px;background:rgba(255,255,255,.08);overflow:hidden}
+  .fill{height:100%;border-radius:999px;width:0;transition:width .9s cubic-bezier(.22,.9,.3,1)}
+  .fill.teal{background:linear-gradient(90deg,var(--teal-d),var(--teal))}
+  .fill.violet{background:linear-gradient(90deg,var(--violet-d),var(--violet))}
+  .fill.pink{background:linear-gradient(90deg,#c22e4d,var(--pink))}
+  .fill.amber{background:linear-gradient(90deg,#c47a12,var(--amber))}
+  .fill.green{background:linear-gradient(90deg,#149a66,var(--green))}
+  .breakdown{font-size:12.5px;color:var(--muted);border-top:1px solid var(--line);padding-top:11px;margin-top:4px;line-height:1.9}
+  .breakdown b{color:var(--ink);float:right;font-variant-numeric:tabular-nums}
+  .breakdown .neg{color:var(--red)} .breakdown .pos{color:var(--green)}
+
+  /* disclosure checklist */
+  .check-summary{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}
+  .pill{font-size:12px;font-weight:700;padding:5px 11px;border-radius:999px;border:1px solid var(--line);background:rgba(255,255,255,.04)}
+  .pill.ok{color:var(--green);border-color:rgba(61,220,151,.45)} .pill.miss{color:var(--red);border-color:rgba(255,90,90,.45)}
+  .pill.late{color:var(--amber);border-color:rgba(255,184,77,.45)}
+  .check{display:flex;gap:12px;align-items:flex-start;width:100%;text-align:left;font:inherit;color:inherit;cursor:pointer;
+    background:rgba(255,255,255,.035);border:1px solid var(--line);border-radius:13px;padding:11px 13px;margin-bottom:9px;transition:.18s}
+  .check:hover{border-color:var(--violet);transform:translateX(3px)}
+  .check.selected{border-color:var(--teal);background:rgba(23,230,200,.08)}
+  .check .mark{width:26px;height:26px;border-radius:50%;display:grid;place-items:center;flex:none;font-size:14px;font-weight:900;margin-top:1px}
+  .check.ok .mark{background:rgba(61,220,151,.16);color:var(--green);border:1px solid rgba(61,220,151,.55)}
+  .check.miss .mark{background:rgba(255,90,90,.14);color:var(--red);border:1px solid rgba(255,90,90,.55)}
+  .check.late .mark{background:rgba(255,184,77,.14);color:var(--amber);border:1px solid rgba(255,184,77,.55)}
+  .check .body{flex:1;min-width:0}
+  .check .name{font-weight:700;font-size:14px}
+  .check .note{font-size:12.5px;color:var(--muted);margin-top:2px;line-height:1.45}
+  .check .meta{text-align:right;flex:none}
+  .check .time{font-weight:800;font-variant-numeric:tabular-nums;font-size:14px}
+  .check.ok .time{color:var(--teal)} .check.miss .time{color:var(--red)} .check.late .time{color:var(--amber)}
+  .sev{font-size:10.5px;font-weight:800;letter-spacing:.7px;text-transform:uppercase;padding:2px 8px;border-radius:999px;display:inline-block;margin-top:4px}
+  .sev.critical{background:rgba(255,90,90,.16);color:var(--red)}
+  .sev.major{background:rgba(255,184,77,.16);color:var(--amber)}
+  .sev.minor{background:rgba(155,107,255,.18);color:var(--violet)}
+
+  /* talk ratio */
+  .donut-wrap{display:flex;align-items:center;gap:16px}
+  .donut{position:relative;width:132px;height:132px;flex:none}
+  .donut svg{transform:rotate(-90deg)}
+  .donut .centre{position:absolute;inset:0;display:grid;place-items:center;text-align:center}
+  .donut .centre b{font-size:24px;display:block;line-height:1}
+  .donut .centre span{font-size:10.5px;color:var(--muted);letter-spacing:.8px;text-transform:uppercase}
+  .legend{font-size:13px;line-height:2}
+  .legend i{display:inline-block;width:11px;height:11px;border-radius:3px;margin-right:8px;vertical-align:-1px}
+  .legend .sw-agent{background:var(--teal)} .legend .sw-cust{background:var(--violet)}
+  .legend b{float:right;margin-left:18px;font-variant-numeric:tabular-nums}
+  .ratio-track{display:flex;height:16px;border-radius:999px;overflow:hidden;margin:14px 0 6px;background:rgba(255,255,255,.07)}
+  .ratio-track .a{background:linear-gradient(90deg,var(--teal-d),var(--teal));transition:width .8s}
+  .ratio-track .c{background:linear-gradient(90deg,var(--violet-d),var(--violet));transition:width .8s}
+  .ratio-scale{display:flex;justify-content:space-between;font-size:11px;color:var(--faint)}
+  .turn-chart{margin-top:16px}
+  .turn-chart h3{font-size:12px;letter-spacing:1px;text-transform:uppercase;color:var(--faint);margin-bottom:10px}
+  .tc-row{display:grid;grid-template-columns:44px 1fr 34px;gap:9px;align-items:center;margin-bottom:6px;cursor:pointer;border-radius:8px;padding:2px 4px}
+  .tc-row:hover{background:rgba(255,255,255,.05)}
+  .tc-row .t{font-size:11.5px;color:var(--muted);font-variant-numeric:tabular-nums}
+  .tc-row .track{height:9px}
+  .tc-row .n{font-size:11.5px;color:var(--muted);text-align:right;font-variant-numeric:tabular-nums}
+
+  /* coaching */
+  .tip{display:flex;gap:11px;background:rgba(23,230,200,.06);border:1px solid rgba(23,230,200,.25);
+    border-radius:13px;padding:11px 13px;margin-bottom:9px;font-size:13.5px;line-height:1.5}
+  .tip .num{width:24px;height:24px;border-radius:50%;flex:none;display:grid;place-items:center;font-weight:900;font-size:12px;
+    background:linear-gradient(135deg,var(--violet-d),var(--teal-d));color:#fff}
+  .tip.warn{background:rgba(255,90,90,.07);border-color:rgba(255,90,90,.3)}
+  .tip b{display:block;margin-bottom:1px}
+  .tip span{color:var(--muted)}
+  .copy-btn{width:100%;border:0;cursor:pointer;font:inherit;font-weight:800;font-size:13.5px;padding:12px;border-radius:12px;
+    background:linear-gradient(90deg,var(--violet-d),var(--teal-d));color:#fff;transition:.2s;margin-top:4px}
+  .copy-btn:hover{filter:brightness(1.15)}
+
+  /* transcript */
+  .transcript-panel{margin-top:14px}
+  .filters{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:6px}
+  .filters button{border:1px solid var(--line);background:rgba(255,255,255,.04);color:var(--muted);cursor:pointer;
+    font:inherit;font-size:13px;font-weight:700;padding:7px 15px;border-radius:999px;transition:.18s}
+  .filters button:hover{color:var(--ink);border-color:var(--violet)}
+  .filters button.active{background:linear-gradient(90deg,var(--violet-d),var(--teal-d));color:#fff;border-color:transparent}
+  .filters .count{margin-left:auto;font-size:12.5px;color:var(--faint)}
+  .timeline{position:relative;margin-top:14px;padding-left:26px}
+  .timeline::before{content:"";position:absolute;left:8px;top:6px;bottom:6px;width:2px;
+    background:linear-gradient(180deg,var(--teal),var(--violet),var(--pink));border-radius:2px;opacity:.65}
+  .turn{position:relative;margin-bottom:11px;cursor:pointer;border:1px solid var(--line);border-radius:14px;
+    padding:12px 15px;background:rgba(255,255,255,.03);transition:.18s;max-width:88%}
+  .turn:hover{border-color:var(--violet)}
+  .turn.customer{margin-left:auto;background:rgba(155,107,255,.09)}
+  .turn.agent{background:rgba(23,230,200,.06)}
+  .turn.flagged{border-color:rgba(255,90,90,.6);background:rgba(255,90,90,.07)}
+  .turn.selected{border-color:var(--teal);box-shadow:0 0 0 2px rgba(23,230,200,.35)}
+  .turn::before{content:"";position:absolute;left:-24px;top:18px;width:12px;height:12px;border-radius:50%;
+    background:var(--teal);border:3px solid var(--bg2)}
+  .turn.customer::before{background:var(--violet)}
+  .turn.flagged::before{background:var(--red)}
+  .turn .head{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:5px}
+  .turn .who{font-weight:900;font-size:13px;letter-spacing:.3px}
+  .turn.agent .who{color:var(--teal)} .turn.customer .who{color:var(--violet)}
+  .turn .clock{font-size:12px;color:var(--faint);font-variant-numeric:tabular-nums;background:rgba(255,255,255,.06);
+    padding:2px 8px;border-radius:999px}
+  .tag{font-size:10.5px;font-weight:800;letter-spacing:.6px;text-transform:uppercase;padding:2.5px 8px;border-radius:999px}
+  .tag.lang{background:rgba(155,107,255,.18);color:#c9aaff}
+  .tag.pos{background:rgba(61,220,151,.15);color:var(--green)}
+  .tag.neg{background:rgba(255,90,90,.15);color:var(--red)}
+  .tag.neu{background:rgba(255,255,255,.08);color:var(--muted)}
+  .tag.flag{background:rgba(255,90,90,.2);color:#ffb3b3;border:1px solid rgba(255,90,90,.5)}
+  .tag.evidence{background:rgba(23,230,200,.16);color:var(--teal);border:1px solid rgba(23,230,200,.45)}
+  .turn p{font-size:14.5px;line-height:1.55}
+  .turn .detail{display:none;margin-top:10px;padding-top:10px;border-top:1px dashed var(--line);
+    font-size:12.5px;color:var(--muted);line-height:1.65}
+  .turn.selected .detail{display:block}
+  .turn .detail b{color:var(--ink)}
+  .empty{text-align:center;color:var(--muted);padding:28px 10px;font-size:14px}
+  footer{margin-top:20px;color:var(--faint);font-size:12.5px;text-align:center;line-height:1.6}
+  .toast{position:fixed;left:50%;bottom:26px;transform:translate(-50%,80px);background:#0d2b26;color:var(--teal);
+    border:1px solid rgba(23,230,200,.5);font-weight:700;font-size:13.5px;padding:11px 20px;border-radius:999px;
+    transition:.35s;opacity:0;pointer-events:none;z-index:9}
+  .toast.show{transform:translate(-50%,0);opacity:1}
+
+  @media(max-width:1080px){.grid{grid-template-columns:1fr 1fr}.kpis{grid-template-columns:repeat(3,1fr)}}
+  @media(max-width:700px){.grid{grid-template-columns:1fr}.kpis{grid-template-columns:repeat(2,1fr)}
+    .turn{max-width:100%}h1{font-size:22px}.donut-wrap{flex-direction:column;align-items:flex-start}}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header>
+    <div class="brand">
+      <div class="headset" aria-hidden="true">
+        <svg viewBox="0 0 24 24"><path d="M4 13a8 8 0 0 1 16 0"/><rect x="2.5" y="13" width="4" height="6.5" rx="2"/><rect x="17.5" y="13" width="4" height="6.5" rx="2"/><path d="M19.5 19.5c0 1.7-1.6 2.5-4 2.5h-2"/></svg>
+      </div>
+      <div>
+        <h1>Call QA <span class="grad">Auditor</span></h1>
+        <p class="sub">Post-call compliance &amp; coaching scorecard · Marathi / Hindi / English calls</p>
+      </div>
+    </div>
+    <div style="display:flex;gap:12px;align-items:center;flex-wrap:wrap">
+      <span class="live"><i></i>QA REVIEW</span>
+      <div class="selector" role="tablist" aria-label="Choose a sample call">
+        <button class="good active" id="btn-good" onclick="selectCall('good')"><span class="dot"></span>Good call · 100</button>
+        <button class="bad" id="btn-bad" onclick="selectCall('bad')"><span class="dot"></span>Bad call · 25</button>
+      </div>
+    </div>
+  </header>
+
+  <section class="kpis" id="kpis"></section>
+
+  <div class="grid">
+    <!-- left: scorecard -->
+    <div class="stack">
+      <section class="panel">
+        <h2><span class="ic"><svg viewBox="0 0 24 24"><path d="M12 21a9 9 0 1 1 9-9"/><path d="M12 12l5-5"/><circle cx="12" cy="12" r="1.6"/></svg></span>Agent scorecard</h2>
+        <p class="desc">Severity-weighted score: critical −15 · major −8 · minor −3 · courtesy bonus up to +5.</p>
+        <div class="gauge-box">
+          <svg viewBox="0 0 260 150" aria-label="Score gauge">
+            <defs>
+              <linearGradient id="gaugeGrad" x1="0" y1="0" x2="1" y2="0">
+                <stop offset="0%" stop-color="#ff5a5a"/><stop offset="45%" stop-color="#ffb84d"/>
+                <stop offset="75%" stop-color="#9b6bff"/><stop offset="100%" stop-color="#17e6c8"/>
+              </linearGradient>
+            </defs>
+            <path d="M 25 138 A 105 105 0 0 1 235 138" fill="none" stroke="rgba(255,255,255,.09)" stroke-width="19" stroke-linecap="round"/>
+            <path id="gaugeArc" d="M 25 138 A 105 105 0 0 1 235 138" fill="none" stroke="url(#gaugeGrad)"
+                  stroke-width="19" stroke-linecap="round" stroke-dasharray="330" stroke-dashoffset="330"
+                  style="transition:stroke-dashoffset 1s cubic-bezier(.22,.9,.3,1)"/>
+          </svg>
+          <div class="gauge-score" id="gaugeScore">0</div>
+          <div class="gauge-grade"><span class="grade A" id="gaugeGrade">GRADE A</span></div>
+          <p class="agent-line" id="agentLine"></p>
+          <div class="verdict" id="verdict"></div>
+        </div>
+      </section>
+
+      <section class="panel">
+        <h2><span class="ic"><svg viewBox="0 0 24 24"><path d="M4 20V10M10 20V4M16 20v-8M22 20H2"/></svg></span>Score breakdown</h2>
+        <p class="desc">Where the points were earned — and where they leaked.</p>
+        <div id="bars"></div>
+        <div class="breakdown" id="breakdown"></div>
+      </section>
+    </div>
+
+    <!-- centre: disclosures -->
+    <section class="panel">
+      <h2><span class="ic"><svg viewBox="0 0 24 24"><path d="M9 6h11M9 12h11M9 18h11"/><path d="M4 5l1 1 2-2M4 11l1 1 2-2M4 17l1 1 2-2"/></svg></span>Disclosure checklist</h2>
+      <p class="desc">All 8 mandatory disclosures, with the timestamp of the first mention. Click any row to jump to the evidence in the transcript below.</p>
+      <div class="check-summary" id="checkSummary"></div>
+      <div id="checklist"></div>
+    </section>
+
+    <!-- right: talk ratio + coaching -->
+    <div class="stack">
+      <section class="panel">
+        <h2><span class="ic"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 3v9l6.5 3.5"/></svg></span>Talk ratio</h2>
+        <p class="desc">Agent above 80% of all words is flagged as dominating the call. Click a bar to open that turn.</p>
+        <div class="donut-wrap">
+          <div class="donut">
+            <svg width="132" height="132" viewBox="0 0 132 132">
+              <circle cx="66" cy="66" r="54" fill="none" stroke="#6d3df0" stroke-width="17"/>
+              <circle id="donutAgent" cx="66" cy="66" r="54" fill="none" stroke="#17e6c8" stroke-width="17"
+                      stroke-dasharray="339.3" stroke-dashoffset="339.3" stroke-linecap="round"
+                      style="transition:stroke-dashoffset .9s cubic-bezier(.22,.9,.3,1)"/>
+            </svg>
+            <div class="centre"><div><b id="donutPct">0%</b><span>agent talk</span></div></div>
+          </div>
+          <div class="legend" style="flex:1">
+            <div><i class="sw-agent"></i>Agent <b id="legAgent">—</b></div>
+            <div><i class="sw-cust"></i>Customer <b id="legCust">—</b></div>
+            <div style="color:var(--muted);font-size:12.5px;line-height:1.5;margin-top:4px" id="ratioNote"></div>
+          </div>
+        </div>
+        <div class="ratio-track"><div class="a" id="ratioA"></div><div class="c" id="ratioC"></div></div>
+        <div class="ratio-scale"><span>0%</span><span>balanced 50 / 50</span><span>flag &gt; 80% agent</span></div>
+        <div class="turn-chart">
+          <h3>Words per turn</h3>
+          <div id="turnChart"></div>
+        </div>
+      </section>
+
+      <section class="panel">
+        <h2><span class="ic"><svg viewBox="0 0 24 24"><path d="M12 3l1.8 4.6L18.5 9l-4.7 1.4L12 15l-1.8-4.6L5.5 9l4.7-1.4z"/><path d="M19 15l.9 2.1L22 18l-2.1.9L19 21l-.9-2.1L16 18l2.1-.9z"/></svg></span>Coaching tips</h2>
+        <p class="desc" id="coachDesc">What to repeat — and what to fix on the next call.</p>
+        <div id="coaching"></div>
+        <button class="copy-btn" onclick="copySummary()">Copy scorecard summary</button>
+      </section>
+    </div>
+  </div>
+
+  <!-- transcript -->
+  <section class="panel transcript-panel" id="transcriptPanel">
+    <h2><span class="ic"><svg viewBox="0 0 24 24"><path d="M21 12a8 8 0 0 1-8 8H4l-2 2V12a8 8 0 0 1 8-8h3a8 8 0 0 1 8 8z"/><path d="M8.5 11h7M8.5 14.5h4"/></svg></span>Transcript timeline</h2>
+    <p class="desc">Every turn with its detected language and sentiment. Filter by speaker or flagged turns, then click a turn to see why it was marked.</p>
+    <div class="filters" id="filters">
+      <button data-f="all" class="active" onclick="setFilter('all',this)">All turns</button>
+      <button data-f="Agent" onclick="setFilter('Agent',this)">Agent only</button>
+      <button data-f="Customer" onclick="setFilter('Customer',this)">Customer only</button>
+      <button data-f="flagged" onclick="setFilter('flagged',this)">⚑ Flagged only</button>
+      <span class="count" id="filterCount"></span>
+    </div>
+    <div class="timeline" id="timeline"></div>
+  </section>
+
+  <footer>
+    Sample data mirrors <b>samples/call.txt</b> (compliant, 100/100) and <b>samples/bad_call.txt</b> (failing, 25/100).<br>
+    Run <b>python3 main.py samples/call.txt --format text</b> for the same audit from the command line. Works fully offline — just open this file.
+  </footer>
+</div>
+<div class="toast" id="toast">Summary copied to clipboard</div>
+
+<script>
+"use strict";
+/* ---------------- sample data (mirrors samples/*.txt) ---------------- */
+var CALLS = {
+  good: {
+    id:"call.txt", agent:"Rahul · ABC Services", score:100, grade:"A",
+    duration:"1:31", durationNote:"12 turns · 6 agent / 6 customer",
+    talkAgent:56, talkCust:44, agentWords:74, custWords:58,
+    longestSilence:"6s", silenceNote:"within limit (flag > 15s)",
+    dominantLang:"Marathi", langNote:"Hindi + English mixed in",
+    flags:0, flagNote:"no compliance flags",
+    verdict:"<b>Model call.</b> Every disclosure landed, consent was asked before activation, and the customer got a callback number. Use this recording to train new joiners.",
+    bars:[
+      {label:"Compliance disclosures", val:100, cls:"teal"},
+      {label:"Courtesy & tone", val:96, cls:"green"},
+      {label:"Talk balance", val:92, cls:"violet"},
+      {label:"Customer sentiment", val:90, cls:"pink"},
+      {label:"Opening (first 30s)", val:100, cls:"amber"}
+    ],
+    breakdown:[
+      ["Starting score","100",""],["Deductions","0","pos"],
+      ["Courtesy bonus","+2","pos"],["Final score (capped)","100 / 100",""]
+    ],
+    disclosures:[
+      {name:"Identity / company introduction", sev:"major", status:"ok", time:"00:01", turn:0,
+       note:"“Mi Rahul, ABC Services madhun boltoy” — name + company in the first line."},
+      {name:"Recording notice", sev:"critical", status:"ok", time:"00:01", turn:0,
+       note:"“He call quality sathi record hot ahe” — said upfront, inside the opening 30s."},
+      {name:"Purpose of the call", sev:"minor", status:"ok", time:"00:18", turn:2,
+       note:"“Naveen plan baddal mahiti denyasathi call kela ahe.”"},
+      {name:"Price disclosed", sev:"major", status:"ok", time:"00:34", turn:4,
+       note:"“Plan chi kimmat 999 rupaye ahe” — exact price, no vagueness."},
+      {name:"Terms and refund policy", sev:"major", status:"ok", time:"00:34", turn:4,
+       note:"Sharti ani refund policy explained in the same breath as the price."},
+      {name:"Data-privacy notice", sev:"major", status:"ok", time:"00:50", turn:6,
+       note:"“Tumchi mahiti surakshit rahil” + data-privacy rules mentioned."},
+      {name:"Callback number", sev:"minor", status:"ok", time:"01:08", turn:8,
+       note:"9876543210 given with “parath call kara” before closing."},
+      {name:"Consent asked", sev:"critical", status:"ok", time:"01:24", turn:10,
+       note:"“Tumchi parvanagi asel tar chalu karu, chalel ka?” — explicit consent."}
+    ],
+    turns:[
+      {t:"00:01",who:"Agent",lang:"Marathi",sent:"pos",text:"Namaskar, mi Rahul, ABC Services madhun boltoy. He call quality sathi record hot ahe.",
+       flags:[],evidence:["Identity intro","Recording notice"],detail:"Opening done right: greeting, name, company and the recording notice all inside 30 seconds."},
+      {t:"00:10",who:"Customer",lang:"Marathi",sent:"neu",text:"Namaskar, ho sanga, mi aiktoy, plan baddal mala mahiti pahije ahe.",
+       flags:[],evidence:[],detail:"Customer is receptive and asks for plan details."},
+      {t:"00:18",who:"Agent",lang:"Marathi",sent:"neu",text:"Aaj mi tumhala naveen plan baddal mahiti denyasathi call kela ahe.",
+       flags:[],evidence:["Purpose of call"],detail:"Purpose stated early, so the customer knows why they were called."},
+      {t:"00:27",who:"Customer",lang:"Marathi",sent:"neu",text:"Bar, kimmat ani fayde kay ahet, te sanga mala.",
+       flags:[],evidence:[],detail:"Customer asks the price directly — a buying signal."},
+      {t:"00:34",who:"Agent",lang:"Marathi",sent:"neu",text:"Plan chi kimmat 999 rupaye ahe, sharti ani refund policy mi sangto.",
+       flags:[],evidence:["Price disclosed","Terms & refund"],detail:"Price and terms together: the customer hears the full cost picture at once."},
+      {t:"00:44",who:"Customer",lang:"Hindi",sent:"neu",text:"Theek hai, aur meri jaankari safe rahegi kya?",
+       flags:[],evidence:[],detail:"Language switches to Hindi; the agent follows the customer's lead."},
+      {t:"00:50",who:"Agent",lang:"Marathi + English",sent:"pos",text:"Ho, tumchi mahiti surakshit rahil, data privacy che niyam palale jatat.",
+       flags:[],evidence:["Data-privacy notice"],detail:"Privacy reassurance given exactly when the customer asked for it."},
+      {t:"01:00",who:"Customer",lang:"Marathi",sent:"pos",text:"Changla ahe, kahi prashna asel tar mi kuthe sampark karu?",
+       flags:[],evidence:[],detail:"Positive sentiment — “changla ahe”. Customer asks how to reach support."},
+      {t:"01:08",who:"Agent",lang:"Marathi",sent:"pos",text:"Kahi prashna asel tar 9876543210 var parath call kara, dhanyavaad.",
+       flags:[],evidence:["Callback number"],detail:"10-digit callback number shared; polite close with dhanyavaad earns courtesy bonus."},
+      {t:"01:17",who:"Customer",lang:"Marathi",sent:"neu",text:"Ho, samajla mala sagla, pudhe kay karaycha ahe ata?",
+       flags:[],evidence:[],detail:"Customer confirms understanding and asks the next step."},
+      {t:"01:24",who:"Agent",lang:"Marathi",sent:"pos",text:"Tumchi parvanagi asel tar chalu karu, chalel ka?",
+       flags:[],evidence:["Consent asked"],detail:"Consent asked explicitly before activation — the critical step most agents skip."},
+      {t:"01:31",who:"Customer",lang:"Marathi",sent:"pos",text:"Ho chalel, dhanyavaad tumhala mahiti dilyabaddal.",
+       flags:[],evidence:[],detail:"Consent granted, call ends on a thank-you. Nothing to coach here."}
+    ],
+    coaching:[
+      {title:"Keep this opening script",text:"Name + company + recording notice in one line, every call. It is exactly what QA listens for first."},
+      {title:"Price + terms together",text:"Quoting 999 rupaye with sharti and refund policy in the same turn prevents “hidden charges” complaints later."},
+      {title:"Consent before activation",text:"“Chalel ka?” before switching anything on. Never assume a yes from silence."}
+    ]
+  },
+  bad: {
+    id:"bad_call.txt", agent:"Unknown agent · no intro given", score:25, grade:"D",
+    duration:"0:58", durationNote:"9 turns · 5 agent / 4 customer",
+    talkAgent:83, talkCust:17, agentWords:96, custWords:20,
+    longestSilence:"24s", silenceNote:"dead air flagged (> 15s)",
+    dominantLang:"Marathi", langNote:"Hindi question ignored",
+    flags:11, flagNote:"3 critical · 5 major · 3 minor",
+    verdict:"<b>Escalate for review.</b> No introduction, no recording notice, abusive language, an interruption and 24s of dead air. This call needs a supervisor listen and a coaching session before the agent takes live calls again.",
+    bars:[
+      {label:"Compliance disclosures", val:12, cls:"pink"},
+      {label:"Courtesy & tone", val:8, cls:"pink"},
+      {label:"Talk balance", val:30, cls:"amber"},
+      {label:"Customer sentiment", val:18, cls:"pink"},
+      {label:"Opening (first 30s)", val:5, cls:"pink"}
+    ],
+    breakdown:[
+      ["Starting score","100",""],["Critical flags × 3","−45","neg"],
+      ["Major flags × 5","−40","neg"],["Minor flags × 3","−9","neg"],
+      ["Courtesy bonus","0",""],["Final score","25 / 100",""]
+    ],
+    disclosures:[
+      {name:"Identity / company introduction", sev:"major", status:"miss", time:"—", turn:-1,
+       note:"Never said who he is or which company he is calling from. Customer had to ask “kaun bol raha hai?”"},
+      {name:"Recording notice", sev:"critical", status:"miss", time:"—", turn:-1,
+       note:"No mention that the call is recorded. Critical compliance failure."},
+      {name:"Purpose of the call", sev:"minor", status:"miss", time:"—", turn:-1,
+       note:"Jumped straight to “plan ghe” without saying why he called."},
+      {name:"Price disclosed", sev:"major", status:"late", time:"00:52", turn:7,
+       note:"Only a vague “kimmat nantar” for most of the call; a figure finally appears at 00:52, after the customer is already upset."},
+      {name:"Terms and refund policy", sev:"major", status:"miss", time:"—", turn:-1,
+       note:"Sharti, refund and cancellation never mentioned."},
+      {name:"Data-privacy notice", sev:"major", status:"miss", time:"—", turn:-1,
+       note:"No reassurance about how the customer's information is handled."},
+      {name:"Callback number", sev:"minor", status:"miss", time:"—", turn:-1,
+       note:"No number, no “parath call kara”, nothing to reach back on."},
+      {name:"Consent asked", sev:"critical", status:"miss", time:"—", turn:-1,
+       note:"Never asked parvanagi / sammati. “Plan ghe” is an order, not consent."}
+    ],
+    turns:[
+      {t:"00:01",who:"Agent",lang:"Marathi",sent:"neg",text:"Plan ghe, kimmat nantar.",
+       flags:["No identity intro","No recording notice","No purpose"],evidence:[],
+       detail:"Three opening disclosures skipped in four words. The customer does not know who is calling or that the call is recorded."},
+      {t:"00:08",who:"Customer",lang:"Hindi",sent:"neu",text:"Kaun bol raha hai? Pehle apna naam to batao.",
+       flags:[],evidence:[],detail:"Customer has to ask who is calling — the introduction the agent should have given at 00:01."},
+      {t:"00:12",who:"Agent",lang:"Marathi",sent:"neg",text:"Chup, faltu bolu naka.",
+       flags:["Negative language (critical)"],evidence:[],
+       detail:"“Chup” and “faltu” are abusive/dismissive. One such turn costs −15 and alone can fail a QA review."},
+      {t:"00:16",who:"Customer",lang:"Marathi",sent:"neg",text:"Aho, mi fakt kimmat vichartoy, tumhi aikatach nahi--",
+       flags:[],evidence:[],detail:"Customer is cut off mid-sentence (note the --). Sentiment has turned negative."},
+      {t:"00:17",who:"Agent",lang:"Marathi",sent:"neg",text:"Aikun ghya adhi, plan khup changla ahe, sagle ghetat, tumhi pan ghya, vichar karat basu naka, offer aajach sampnar ahe.",
+       flags:["Possible interruption","Pressure selling"],evidence:[],
+       detail:"Agent starts 1s after a cut-off customer turn and monologues. Pressure lines like “vichar karat basu naka” damage trust."},
+      {t:"00:41",who:"Customer",lang:"English",sent:"neg",text:"Hello? Are you even listening to me?",
+       flags:["Long silence before this turn (24s)"],evidence:[],
+       detail:"24 seconds of dead air before this turn. The customer thinks the line has dropped."},
+      {t:"00:46",who:"Agent",lang:"Marathi",sent:"neu",text:"Ha, sangto, ek minute thamba.",
+       flags:[],evidence:[],detail:"No apology for the silence, no recap of where the conversation was."},
+      {t:"00:52",who:"Agent",lang:"Marathi",sent:"neu",text:"Kimmat 1499 rupaye, bas, ata plan chalu karto.",
+       flags:["Late price disclosure","No consent asked"],evidence:["Price (late)"],
+       detail:"Price finally appears at 00:52 with no terms, no refund policy — and activation announced without asking consent."},
+      {t:"00:58",who:"Customer",lang:"Marathi",sent:"neg",text:"Nako mala, tumcha plan pan nako ani call pan nako.",
+       flags:[],evidence:[],detail:"Customer rejects everything and ends the call. A lost sale and a likely complaint."}
+    ],
+    coaching:[
+      {title:"Fix the first 10 seconds",text:"“Namaskar, mi <name>, <company> madhun boltoy. He call record hot ahe.” Identity + recording notice before anything else — both are heavily weighted.",warn:true},
+      {title:"Zero tolerance for “chup / faltu”",text:"Abusive words are a critical flag (−15). If the customer is difficult, slow down, use “aho” and “krupaya”, or escalate to a supervisor.",warn:true},
+      {title:"Let the customer finish",text:"Wait for a full stop, not a gap. Interrupting a price question turns a buyer into a complaint."},
+      {title:"Price, terms, consent — in that order",text:"Quote the kimmat early, explain sharti and refund, then ask “tumchi parvanagi asel tar chalu karu, chalel ka?” Never activate first."},
+      {title:"No dead air",text:"If you need time, say so: “Ek minute, mi mahiti tapasto.” Silence over 15s is flagged automatically."}
+    ]
+  }
+};
+
+var current = "good";
+var activeFilter = "all";
+var selectedTurn = -1;
+
+function $(id){ return document.getElementById(id); }
+function esc(s){ return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;"); }
+function words(text){ return text.trim().split(/\s+/).length; }
+
+function selectCall(key){
+  current = key; selectedTurn = -1; activeFilter = "all";
+  $("btn-good").classList.toggle("active", key === "good");
+  $("btn-bad").classList.toggle("active", key === "bad");
+  var btns = $("filters").querySelectorAll("button");
+  btns.forEach(function(b){ b.classList.toggle("active", b.getAttribute("data-f") === "all"); });
+  render();
+}
+
+function render(){
+  var c = CALLS[current];
+  renderKpis(c); renderGauge(c); renderBars(c);
+  renderChecklist(c); renderRatio(c); renderCoaching(c); renderTranscript(c);
+}
+
+function renderKpis(c){
+  var scoreCls = c.score >= 85 ? "green" : (c.score >= 50 ? "amber" : "red");
+  var flagCls  = c.flags === 0 ? "green" : "red";
+  var ratioCls = c.talkAgent > 80 ? "red" : "teal";
+  var okCount  = c.disclosures.filter(function(d){ return d.status === "ok"; }).length;
+  $("kpis").innerHTML =
+    kpi("QA score", '<span class="value ' + scoreCls + '">' + c.score + '<small style="font-size:14px;color:var(--muted)"> / 100</small></span>', "Grade " + c.grade + " · " + c.id) +
+    kpi("Disclosures", '<span class="value teal">' + okCount + ' / 8</span>', okCount === 8 ? "all mandatory items covered" : (8 - okCount) + " missing or late") +
+    kpi("Flags raised", '<span class="value ' + flagCls + '">' + c.flags + '</span>', c.flagNote) +
+    kpi("Talk ratio", '<span class="value ' + ratioCls + '">' + c.talkAgent + ' / ' + c.talkCust + '</span>', "agent / customer words") +
+    kpi("Call duration", '<span class="value violet">' + c.duration + '</span>', c.durationNote) +
+    kpi("Longest silence", '<span class="value ' + (c.longestSilence === "6s" ? "teal" : "amber") + '">' + c.longestSilence + '</span>', c.silenceNote);
+}
+function kpi(label, valueHtml, hint){
+  return '<div class="kpi"><div class="label">' + label + '</div>' + valueHtml +
+         '<div class="hint">' + hint + '</div></div>';
+}
+
+function renderGauge(c){
+  var arcLen = 330;
+  requestAnimationFrame(function(){
+    $("gaugeArc").style.strokeDashoffset = String(arcLen * (1 - c.score / 100));
+  });
+  animateNumber($("gaugeScore"), c.score);
+  var g = $("gaugeGrade");
+  g.textContent = "GRADE " + c.grade;
+  g.className = "grade " + c.grade;
+  $("agentLine").innerHTML = "Agent: <b>" + esc(c.agent) + "</b> · dominant language: <b>" +
+    esc(c.dominantLang) + "</b> (" + esc(c.langNote) + ")";
+  $("verdict").innerHTML = c.verdict;
+}
+function animateNumber(el, target){
+  var start = null;
+  function step(ts){
+    if (!start) start = ts;
+    var p = Math.min((ts - start) / 800, 1);
+    el.textContent = Math.round(target * (1 - Math.pow(1 - p, 3)));
+    if (p < 1) requestAnimationFrame(step);
+  }
+  requestAnimationFrame(step);
+}
+
+function renderBars(c){
+  $("bars").innerHTML = c.bars.map(function(b){
+    return '<div class="bar-row"><div class="top"><b>' + esc(b.label) + '</b><span>' + b.val + ' / 100</span></div>' +
+      '<div class="track"><div class="fill ' + b.cls + '" data-w="' + b.val + '"></div></div></div>';
+  }).join("");
+  requestAnimationFrame(function(){
+    $("bars").querySelectorAll(".fill").forEach(function(f){ f.style.width = f.getAttribute("data-w") + "%"; });
+  });
+  $("breakdown").innerHTML = c.breakdown.map(function(r){
+    return '<div>' + esc(r[0]) + '<b class="' + r[2] + '">' + esc(r[1]) + '</b></div>';
+  }).join("");
+}
+
+function renderChecklist(c){
+  var ok = c.disclosures.filter(function(d){ return d.status === "ok"; }).length;
+  var late = c.disclosures.filter(function(d){ return d.status === "late"; }).length;
+  var miss = c.disclosures.filter(function(d){ return d.status === "miss"; }).length;
+  $("checkSummary").innerHTML =
+    '<span class="pill ok">✓ ' + ok + ' done</span>' +
+    (late ? '<span class="pill late">◐ ' + late + ' late</span>' : '') +
+    (miss ? '<span class="pill miss">✕ ' + miss + ' missed</span>' : '') +
+    '<span class="pill">Opening items due in first 30s</span>';
+  $("checklist").innerHTML = c.disclosures.map(function(d, i){
+    var mark = d.status === "ok" ? "✓" : (d.status === "late" ? "◐" : "✕");
+    var when = d.status === "miss" ? "not said" : ("first at " + d.time);
+    return '<button class="check ' + d.status + '" id="check-' + i + '" onclick="jumpToDisclosure(' + i + ')">' +
+      '<span class="mark">' + mark + '</span>' +
+      '<span class="body"><span class="name">' + esc(d.name) + '</span>' +
+      '<div class="note">' + esc(d.note) + '</div></span>' +
+      '<span class="meta"><span class="time">' + when + '</span><br>' +
+      '<span class="sev ' + d.sev + '">' + d.sev + ' if skipped</span></span></button>';
+  }).join("");
+}
+
+function jumpToDisclosure(i){
+  var c = CALLS[current], d = c.disclosures[i];
+  document.querySelectorAll(".check").forEach(function(el){ el.classList.remove("selected"); });
+  $("check-" + i).classList.add("selected");
+  if (d.turn >= 0){
+    activeFilter = "all";
+    $("filters").querySelectorAll("button").forEach(function(b){
+      b.classList.toggle("active", b.getAttribute("data-f") === "all");
+    });
+    selectedTurn = d.turn;
+    renderTranscript(c);
+    var el = $("turn-" + d.turn);
+    if (el) el.scrollIntoView({behavior:"smooth", block:"center"});
+  } else {
+    $("transcriptPanel").scrollIntoView({behavior:"smooth", block:"start"});
+    showToast("“" + d.name + "” was never said on this call");
+  }
+}
+
+function renderRatio(c){
+  var circ = 339.3;
+  requestAnimationFrame(function(){
+    $("donutAgent").style.strokeDashoffset = String(circ * (1 - c.talkAgent / 100));
+    $("ratioA").style.width = c.talkAgent + "%";
+    $("ratioC").style.width = c.talkCust + "%";
+  });
+  $("donutPct").textContent = c.talkAgent + "%";
+  $("legAgent").textContent = c.talkAgent + "% · " + c.agentWords + " words";
+  $("legCust").textContent = c.talkCust + "% · " + c.custWords + " words";
+  $("ratioNote").textContent = c.talkAgent > 80
+    ? "⚑ Above the 80% limit — agent dominated the call (talk_ratio_imbalance, major)."
+    : "Healthy balance — customer got real speaking time. No imbalance flag.";
+  var max = Math.max.apply(null, c.turns.map(function(t){ return words(t.text); }));
+  $("turnChart").innerHTML = c.turns.map(function(t, i){
+    var n = words(t.text), pct = Math.round(n / max * 100);
+    var cls = t.flags.length ? "pink" : (t.who === "Agent" ? "teal" : "violet");
+    return '<div class="tc-row" onclick="openTurn(' + i + ')" title="' + esc(t.who) + ' at ' + t.t + '">' +
+      '<span class="t">' + t.t + '</span>' +
+      '<span class="track"><span class="fill ' + cls + '" style="display:block;width:' + pct + '%"></span></span>' +
+      '<span class="n">' + n + 'w</span></div>';
+  }).join("");
+}
+
+function renderCoaching(c){
+  $("coachDesc").textContent = current === "good"
+    ? "What to repeat on every call — share this with the team."
+    : "Fix these before the next live call, in priority order.";
+  $("coaching").innerHTML = c.coaching.map(function(tip, i){
+    return '<div class="tip' + (tip.warn ? " warn" : "") + '"><span class="num">' + (i + 1) + '</span>' +
+      '<div><b>' + esc(tip.title) + '</b><span>' + esc(tip.text) + '</span></div></div>';
+  }).join("");
+}
+
+function setFilter(f, btn){
+  activeFilter = f;
+  $("filters").querySelectorAll("button").forEach(function(b){ b.classList.remove("active"); });
+  btn.classList.add("active");
+  renderTranscript(CALLS[current]);
+}
+
+function turnVisible(t){
+  if (activeFilter === "all") return true;
+  if (activeFilter === "flagged") return t.flags.length > 0;
+  return t.who === activeFilter;
+}
+
+function renderTranscript(c){
+  var shown = 0;
+  var html = c.turns.map(function(t, i){
+    if (!turnVisible(t)) return "";
+    shown++;
+    var sentTag = t.sent === "pos" ? '<span class="tag pos">positive</span>'
+      : t.sent === "neg" ? '<span class="tag neg">negative</span>'
+      : '<span class="tag neu">neutral</span>';
+    var flagTags = t.flags.map(function(f){ return '<span class="tag flag">⚑ ' + esc(f) + '</span>'; }).join("");
+    var evTags = t.evidence.map(function(e){ return '<span class="tag evidence">✓ ' + esc(e) + '</span>'; }).join("");
+    return '<article class="turn ' + t.who.toLowerCase() + (t.flags.length ? " flagged" : "") +
+      (i === selectedTurn ? " selected" : "") + '" id="turn-' + i + '" onclick="openTurn(' + i + ', true)">' +
+      '<div class="head"><span class="who">' + t.who + '</span><span class="clock">' + t.t + '</span>' +
+      '<span class="tag lang">' + esc(t.lang) + '</span>' + sentTag + evTags + flagTags + '</div>' +
+      '<p>' + esc(t.text) + '</p>' +
+      '<div class="detail"><b>Reviewer note:</b> ' + esc(t.detail) +
+      '<br><b>Turn ' + (i + 1) + ' of ' + c.turns.length + '</b> · ' + words(t.text) + ' words · language: ' +
+      esc(t.lang) + ' · sentiment: ' + (t.sent === "pos" ? "positive" : t.sent === "neg" ? "negative" : "neutral") +
+      (t.flags.length ? ' · <b style="color:var(--red)">' + t.flags.length + ' flag(s)</b>' : ' · no flags') +
+      '</div></article>';
+  }).join("");
+  $("timeline").innerHTML = shown ? html
+    : '<div class="empty">No turns match this filter on this call. ' +
+      (activeFilter === "flagged" ? "That is good news — nothing was flagged. 🎉" : "Try another filter.") + '</div>';
+  $("filterCount").textContent = "Showing " + shown + " of " + c.turns.length + " turns · click a turn for the reviewer note";
+}
+
+function openTurn(i, fromTranscript){
+  selectedTurn = (selectedTurn === i && fromTranscript) ? -1 : i;
+  if (!fromTranscript){
+    activeFilter = "all";
+    $("filters").querySelectorAll("button").forEach(function(b){
+      b.classList.toggle("active", b.getAttribute("data-f") === "all");
+    });
+  }
+  renderTranscript(CALLS[current]);
+  if (!fromTranscript){
+    var el = $("turn-" + i);
+    if (el) el.scrollIntoView({behavior:"smooth", block:"center"});
+  }
+}
+
+function copySummary(){
+  var c = CALLS[current];
+  var ok = c.disclosures.filter(function(d){ return d.status === "ok"; }).length;
+  var lines = [
+    "Call QA Scorecard — " + c.id,
+    "Agent: " + c.agent,
+    "Score: " + c.score + "/100 (Grade " + c.grade + ") · Flags: " + c.flags + " (" + c.flagNote + ")",
+    "Disclosures: " + ok + "/8 done · Talk ratio agent/customer: " + c.talkAgent + "%/" + c.talkCust +
+      "% · Duration " + c.duration + " · Longest silence " + c.longestSilence,
+    "Missed/late: " + (c.disclosures.filter(function(d){ return d.status !== "ok"; })
+      .map(function(d){ return d.name + " (" + d.status + ")"; }).join(", ") || "none"),
+    "Coaching: " + c.coaching.map(function(t){ return t.title; }).join(" · ")
+  ];
+  var text = lines.join("\n");
+  if (navigator.clipboard && navigator.clipboard.writeText){
+    navigator.clipboard.writeText(text).then(function(){ showToast("Summary copied to clipboard"); },
+      function(){ showToast("Copy failed — select the text manually"); });
+  } else {
+    showToast("Clipboard not available in this browser");
+  }
+}
+
+var toastTimer = null;
+function showToast(msg){
+  var t = $("toast");
+  t.textContent = msg;
+  t.classList.add("show");
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(function(){ t.classList.remove("show"); }, 2600);
+}
+
+render();
+</script>
+</body>
+</html>
