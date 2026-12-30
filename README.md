@@ -321,3 +321,18 @@ modes.
   disclosure, and customer-sentiment trend across the call.
 - Optional thresholds file so QA leads can tune silence and
   talk-ratio limits without editing code.
+
+## Local ML
+
+Standard-library models trained in-process on bundled examples — no
+API key or extra packages needed:
+
+- **Multinomial Naive Bayes** sentiment (positive / neutral /
+  negative) and language identification (English / Hindi / Marathi,
+  Roman and Devanagari).
+- **Ridge regression** predicts the QA score from disclosure
+  coverage, talk ratio, sentiment shares, silence and flag load;
+  the predicted-vs-actual gap flags unusual scoring.
+
+Every audit result includes an `ml` section with per-turn labels;
+`POST /api/ml/classify` with `{"text": ...}` classifies one utterance.

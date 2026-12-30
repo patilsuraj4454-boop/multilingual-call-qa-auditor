@@ -20,7 +20,7 @@ class Base(BaseHTTPRequestHandler):
         p=ROOT/"dashboard.html"; b=p.read_bytes(); self.send_response(200)
         self.send_header("Content-Type","text/html; charset=utf-8"); self.send_header("Content-Length",str(len(b))); self.end_headers(); self.wfile.write(b)
 
-from call_qa import audit
+from call_qa import audit, classify_text
 class Handler(Base):
     def do_GET(self):
         if self.path in ("/","/dashboard.html"): return self.dashboard()
@@ -42,6 +42,10 @@ class Handler(Base):
                     else: name,text="call",item
                     out.append({"name":name,"result":audit(str(text))})
                 return self.send_json({"results":out,"count":len(out)})
+            if self.path=="/api/ml/classify":
+                text=data.get("text",data.get("transcript",""))
+                if not str(text).strip(): raise ValueError("text is required")
+                return self.send_json(classify_text(str(text)))
             return self.send_json({"error":"not found"},404)
         except Exception as e: return self.send_json({"error":str(e)},400)
 if __name__=="__main__": run(Handler)

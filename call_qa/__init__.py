@@ -17,10 +17,11 @@ from __future__ import annotations
 from typing import Any
 
 from .checks import run_checks
+from .ml import analyse as ml_analyse, classify_text
 from .parser import parse
 from .scoring import build_scorecard
 
-__all__ = ["audit", "parse"]
+__all__ = ["audit", "classify_text", "ml_analyse", "parse"]
 
 
 def audit(text: str) -> dict[str, Any]:
@@ -44,7 +45,7 @@ def audit(text: str) -> dict[str, Any]:
     turns = parse(text)
     checked = run_checks(turns)
     scorecard = build_scorecard(turns, checked["flags"])
-    return {
+    result = {
         "turns": turns,
         "flags": checked["flags"],
         "scorecard": scorecard,
@@ -53,3 +54,5 @@ def audit(text: str) -> dict[str, Any]:
         "sentiment": checked["sentiment"],
         "languages": checked["languages"],
     }
+    result["ml"] = ml_analyse(result, text)
+    return result
